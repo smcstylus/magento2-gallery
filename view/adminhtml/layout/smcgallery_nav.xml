@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="page.main.actions">
+            <block class="SMCstylus\MainCore\Block\Adminhtml\ModuleNav" name="smcgallery.module.nav" before="-">
+                <arguments><argument name="menu_id" xsi:type="string">SMCstylus_Gallery::section</argument></arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

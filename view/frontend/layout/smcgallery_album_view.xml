@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head><css src="SMCstylus_Gallery::css/gallery.css"/></head>
+    <body>
+        <referenceBlock name="head.additional"><block class="SMCstylus\Gallery\Block\AlternateLinks" name="smc.gallery.alternates"/></referenceBlock>
+        <referenceContainer name="content"><block class="SMCstylus\Gallery\Block\Album" name="smc.gallery.album" template="SMCstylus_Gallery::album.phtml" cacheable="true"><arguments><argument name="cache_lifetime" xsi:type="number">86400</argument></arguments></block></referenceContainer>
+    </body>
+</page>

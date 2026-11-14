@@ -1,0 +1,7 @@
+# Private project context and migration tools stay out of public archives.
+/AGENTS.md export-ignore
+/PROJECT.md export-ignore
+/.ai export-ignore
+/docs export-ignore
+/tools export-ignore
+/Test export-ignore

@@ -1,0 +1,43 @@
+<?php
+/** @var \SMCstylus\Gallery\Block\Adminhtml\Image\Edit $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$item = $block->getItem();
+$storeId = $block->getStoreId();
+$e = static fn($value) => $escaper->escapeHtml((string)$value);
+$attr = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+?>
+<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/edit')) ?>">
+    <input type="hidden" name="item_id" value="<?= (int)$item['item_id'] ?>">
+    <label for="smcgallery-image-edit-store"><?= $e(__('Editing Store View')) ?></label>
+    <select id="smcgallery-image-edit-store" name="store" class="admin__control-select">
+        <?php foreach ($block->getStoreOptions() as $option): ?>
+            <option value="<?= (int)$option['value'] ?>"<?= $option['value'] === $storeId ? ' selected' : '' ?>><?= $e($option['label']) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <button type="submit" class="action-default"><?= $e(__('Apply')) ?></button>
+</form>
+<div style="margin:1.5rem 0"><img src="<?= $escaper->escapeUrl($block->getImageUrl()) ?>" alt="" style="display:block;max-width:320px;max-height:240px;width:auto;height:auto"></div>
+<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>">
+    <input type="hidden" name="form_key" value="<?= $attr($block->getFormKey()) ?>">
+    <input type="hidden" name="item_id" value="<?= (int)$item['item_id'] ?>">
+    <input type="hidden" name="store" value="<?= $storeId ?>">
+    <input type="hidden" name="version" value="<?= $attr($block->getVersion()) ?>">
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Image Text')) ?></span></legend>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-image-title"><span><?= $e(__('Title')) ?></span></label><div class="admin__field-control"><input id="gallery-image-title" class="admin__control-text" maxlength="255" name="title" value="<?= $attr($item['title']) ?>"></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-image-alt"><span><?= $e(__('Alternative Text')) ?></span></label><div class="admin__field-control"><input id="gallery-image-alt" class="admin__control-text" maxlength="255" name="alt_text" value="<?= $attr($item['alt_text']) ?>"></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-image-description"><span><?= $e(__('Description')) ?></span></label><div class="admin__field-control"><textarea id="gallery-image-description" class="admin__control-textarea" name="description" rows="5"><?= $e($item['description']) ?></textarea></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-image-video"><span><?= $e(__('YouTube / Vimeo URL')) ?></span></label><div class="admin__field-control"><input id="gallery-image-video" class="admin__control-text" type="url" name="video_url" value="<?= $attr($item['video_url']) ?>"><div class="note"><?= $e(__('Optional. The image remains the poster. Only validated HTTPS YouTube and Vimeo links are accepted.')) ?></div></div></div>
+        <div class="admin__field"><div class="admin__field-control"><label><input type="checkbox" name="is_active" value="1"<?= !empty($item['is_active']) ? ' checked' : '' ?>> <?= $e(__('Globally active')) ?></label></div></div>
+    </fieldset>
+    <div class="admin__data-grid-header-row">
+        <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['store' => $storeId])) ?>"><?= $e(__('Back')) ?></a>
+        <button type="submit" class="action-primary"><span><?= $e(__('Save Image')) ?></span></button>
+    </div>
+</form>
+<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/delete')) ?>" onsubmit="return confirm(<?= $attr(json_encode((string)__('Delete this image?'), JSON_HEX_APOS | JSON_HEX_QUOT)) ?>)">
+    <input type="hidden" name="form_key" value="<?= $attr($block->getFormKey()) ?>">
+    <input type="hidden" name="item_id" value="<?= (int)$item['item_id'] ?>">
+    <input type="hidden" name="store" value="<?= $storeId ?>">
+    <button type="submit" class="action-delete"><span><?= $e(__('Delete Image')) ?></span></button>
+</form>

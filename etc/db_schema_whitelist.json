@@ -1,0 +1,94 @@
+{
+    "smcstylus_gallery_item": {
+        "column": {
+            "item_id": true,
+            "type": true,
+            "image_path": true,
+            "video_url": true,
+            "width": true,
+            "height": true,
+            "file_size": true,
+            "variants": true,
+            "is_active": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "SMCSTYLUS_GALLERY_ITEM_IS_ACTIVE": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "smcstylus_gallery_album": {
+        "column": {
+            "album_id": true,
+            "is_active": true,
+            "position": true,
+            "cover_item_id": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "SMCSTYLUS_GALLERY_ALBUM_IS_ACTIVE_POSITION": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SMCSTYLUS_GLR_ALBUM_COVER_ITEM_ID_SMCSTYLUS_GLR_ITEM_ITEM_ID": true
+        }
+    },
+    "smcstylus_gallery_album_store": {
+        "column": {
+            "album_id": true,
+            "store_id": true,
+            "is_active": true,
+            "title": true,
+            "url_key": true,
+            "description": true,
+            "meta_title": true,
+            "meta_description": true
+        },
+        "index": {
+            "SMCSTYLUS_GALLERY_ALBUM_STORE_STORE_ID_IS_ACTIVE": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SMCSTYLUS_GALLERY_ALBUM_STORE_STORE_ID_URL_KEY": true,
+            "SMCSTYLUS_GLR_ALBUM_STORE_ALBUM_ID_SMCSTYLUS_GLR_ALBUM_ALBUM_ID": true,
+            "SMCSTYLUS_GALLERY_ALBUM_STORE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "smcstylus_gallery_item_store": {
+        "column": {
+            "item_id": true,
+            "store_id": true,
+            "title": true,
+            "description": true,
+            "alt_text": true
+        },
+        "index": {
+            "SMCSTYLUS_GALLERY_ITEM_STORE_STORE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SMCSTYLUS_GLR_ITEM_STORE_ITEM_ID_SMCSTYLUS_GLR_ITEM_ITEM_ID": true,
+            "SMCSTYLUS_GALLERY_ITEM_STORE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "smcstylus_gallery_album_item": {
+        "column": {
+            "album_id": true,
+            "item_id": true,
+            "position": true
+        },
+        "index": {
+            "SMCSTYLUS_GALLERY_ALBUM_ITEM_ALBUM_ID_POSITION": true,
+            "SMCSTYLUS_GALLERY_ALBUM_ITEM_ITEM_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SMCSTYLUS_GLR_ALBUM_ITEM_ALBUM_ID_SMCSTYLUS_GLR_ALBUM_ALBUM_ID": true,
+            "SMCSTYLUS_GLR_ALBUM_ITEM_ITEM_ID_SMCSTYLUS_GLR_ITEM_ITEM_ID": true
+        }
+    }
+}

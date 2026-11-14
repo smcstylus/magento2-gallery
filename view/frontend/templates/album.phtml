@@ -1,0 +1,72 @@
+<?php
+/** @var \SMCstylus\Gallery\Block\Album $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$album = $block->getAlbum();
+$items = $album['items'];
+$slider = $block->getSlider();
+$isWidget = $block->isWidget();
+$useSlider = $slider->isOn('album') && count($items) > 0 && (!$isWidget || $block->getData('mode') === 'carousel');
+$e = static fn($value) => $escaper->escapeHtml((string)$value);
+$titleId = $isWidget ? $block->domId() : 'smcgallery-album-title-' . (int)$album['album_id'];
+?>
+<<?= $isWidget ? 'section' : 'main' ?> class="smcgallery" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>">
+    <<?= $isWidget ? 'h2' : 'h1' ?> id="<?= $escaper->escapeHtmlAttr($titleId) ?>"><?= $e($album['title']) ?></<?= $isWidget ? 'h2' : 'h1' ?>>
+    <?php if ($album['description']): ?><p class="smcgallery-description"><?= nl2br($e($album['description'])) ?></p><?php endif; ?>
+    <?php if (!$items): ?>
+        <p><?= $e(__('This album has no published images.')) ?></p>
+    <?php elseif ($useSlider): ?>
+        <?php
+        $galleryData = [];
+        foreach ($items as $item) {
+            $full = $block->mediaUrl((string)$item['image_path']);
+            $galleryData[] = [
+                'img' => $block->mediaUrl($block->imagePath($item, 1280)),
+                'full' => $full,
+                'thumb' => $block->mediaUrl($block->imagePath($item, 320)),
+                'caption' => (string)($item['item_title'] ?: $item['alt_text'] ?: ''),
+                'description' => (string)($item['item_description'] ?: ''),
+                'type' => $item['type'] === 'video' ? 'video' : 'image',
+                'videoUrl' => (string)($item['video_url'] ?: ''),
+            ];
+        }
+        $first = $items[0];
+        $ratio = max(1, (int)$first['width']) . ' / ' . max(1, (int)$first['height']);
+        $id = 'smcgallery-slider-' . (int)$album['album_id'] . '-' . (int)$album['page'];
+        $init = [$id => ['SMCstylus_Slider/js/gallery' => [
+            'data' => $galleryData,
+            'index' => 0,
+            'size' => [(int)$first['width'], (int)$first['height']],
+            'options' => array_replace($slider->galleryOptions('album', $ratio), ['videoAutoplay' => false]),
+            'strip' => $slider->stripOptions(),
+        ]]];
+        ?>
+        <div id="<?= $escaper->escapeHtmlAttr($id) ?>" class="smc-ssg smc-ssg--album <?= $escaper->escapeHtmlAttr($slider->themeClass()) ?>"
+             style="--ssg-ratio: <?= $escaper->escapeHtmlAttr($ratio) ?>">
+            <img src="<?= $escaper->escapeUrl($galleryData[0]['img']) ?>" data-smc-first="1"
+                 alt="<?= $escaper->escapeHtmlAttr((string)($first['alt_text'] ?: $first['item_title'])) ?>"
+                 width="<?= (int)$first['width'] ?>" height="<?= (int)$first['height'] ?>" fetchpriority="high">
+        </div>
+        <?php if (count($items) > 1): ?>
+            <div class="ss smc-ss-strip <?= $escaper->escapeHtmlAttr($slider->themeClass()) ?>" aria-label="<?= $escaper->escapeHtmlAttr(__('Thumbnails')) ?>">
+                <div class="ss-track">
+                    <?php foreach ($items as $item): ?><div class="smc-ss-tn"><img src="<?= $escaper->escapeUrl($block->mediaUrl($block->imagePath($item, 320))) ?>" alt="<?= $escaper->escapeHtmlAttr((string)($item['alt_text'] ?: $item['item_title'])) ?>" width="<?= (int)$item['width'] ?>" height="<?= (int)$item['height'] ?>" loading="lazy" draggable="false"></div><?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+        <script type="text/x-magento-init"><?= /* @noEscape */ json_encode($init, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    <?php else: ?>
+        <ul class="smcgallery-grid smcgallery-images">
+            <?php foreach ($items as $index => $item): ?>
+                <li class="smcgallery-card"><a href="<?= $escaper->escapeUrl($item['type'] === 'video' ? (string)$item['video_url'] : $block->mediaUrl((string)$item['image_path'])) ?>">
+                    <img src="<?= $escaper->escapeUrl($block->mediaUrl($block->imagePath($item, 640))) ?>" alt="<?= $escaper->escapeHtmlAttr((string)($item['alt_text'] ?: $item['item_title'])) ?>" width="<?= (int)$item['width'] ?>" height="<?= (int)$item['height'] ?>" <?= $index > 3 ? 'loading="lazy"' : '' ?>>
+                    <?php if ($item['item_title']): ?><span class="smcgallery-card-copy"><strong><?= $e($item['item_title']) ?></strong></span><?php endif; ?>
+                </a></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+    <?php if (!$isWidget && $album['pages'] > 1): ?>
+        <nav class="smcgallery-pages" aria-label="<?= $escaper->escapeHtmlAttr(__('Album pages')) ?>">
+            <?php for ($page = 1; $page <= $album['pages']; $page++): ?><a href="<?= $escaper->escapeUrl($block->pageUrl($page)) ?>"<?= $page === $album['page'] ? ' aria-current="page"' : '' ?>><?= $page ?></a><?php endfor; ?>
+        </nav>
+    <?php endif; ?>
+</<?= $isWidget ? 'section' : 'main' ?>>

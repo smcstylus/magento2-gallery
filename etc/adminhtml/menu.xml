@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * SMCstylus_Gallery - Gallery section with Albums, Images, Settings, Help and About.
+ *
+ * @package   SMCstylus_Gallery
+ * @category  Content
+ * @version   1.0.0
+ * @license   MIT
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com>
+ * @author    SMCstylus Dev Team <https://www.smcstylus.com/>
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="SMCstylus_Gallery::section" title="Gallery" module="SMCstylus_Gallery"
+             parent="SMCstylus_MainCore::root" sortOrder="225" resource="Magento_Backend::admin"/>
+        <add id="SMCstylus_Gallery::albums" title="Albums" module="SMCstylus_Gallery"
+             parent="SMCstylus_Gallery::section" action="smcgallery/album/index" sortOrder="226"
+             resource="SMCstylus_Gallery::albums"/>
+        <add id="SMCstylus_Gallery::images" title="Images" module="SMCstylus_Gallery"
+             parent="SMCstylus_Gallery::section" action="smcgallery/image/index" sortOrder="227"
+             resource="SMCstylus_Gallery::images"/>
+        <add id="SMCstylus_Gallery::config" title="Settings" module="SMCstylus_Gallery"
+             parent="SMCstylus_Gallery::section" action="adminhtml/system_config/edit/section/smc_gallery"
+             sortOrder="228" resource="SMCstylus_Gallery::config"/>
+        <add id="SMCstylus_Gallery::help" title="Help" module="SMCstylus_Gallery"
+             parent="SMCstylus_Gallery::section" action="smcgallery/help/index" sortOrder="229"
+             resource="SMCstylus_Gallery::view"/>
+        <add id="SMCstylus_Gallery::about" title="About" module="SMCstylus_Gallery"
+             parent="SMCstylus_Gallery::section" action="smcgallery/about/index" sortOrder="230"
+             resource="SMCstylus_Gallery::about"/>
+    </menu>
+</config>

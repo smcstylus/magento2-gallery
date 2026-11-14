@@ -1,0 +1,47 @@
+<?php
+/** @var \SMCstylus\Gallery\Block\Adminhtml\Album\Index $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$storeId = $block->getStoreId();
+$rows = $block->getRows();
+$e = static fn($value) => $escaper->escapeHtml((string)$value);
+?>
+<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>">
+    <label for="smcgallery-store"><?= $e(__('Store View')) ?></label>
+    <select id="smcgallery-store" name="store" class="admin__control-select">
+        <?php foreach ($block->getStoreOptions() as $option): ?>
+            <option value="<?= (int)$option['value'] ?>"<?= $option['value'] === $storeId ? ' selected' : '' ?>><?= $e($option['label']) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <button type="submit" class="action-default"><?= $e(__('Apply')) ?></button>
+</form>
+<p><a class="action-default primary" href="<?= $escaper->escapeUrl($block->getUrl('*/*/new', ['store' => $storeId])) ?>"><?= $e(__('Add Album')) ?></a></p>
+<?php if (!$rows): ?>
+    <p><?= $e(__('No albums exist yet. Add the first album for this Store View.')) ?></p>
+<?php else: ?>
+<table class="data-grid">
+    <thead><tr>
+        <th class="data-grid-th"><?= $e(__('ID')) ?></th>
+        <th class="data-grid-th"><?= $e(__('Title')) ?></th>
+        <th class="data-grid-th"><?= $e(__('URL Key')) ?></th>
+        <th class="data-grid-th"><?= $e(__('Global Active')) ?></th>
+        <th class="data-grid-th"><?= $e(__('Store Active')) ?></th>
+        <th class="data-grid-th"><?= $e(__('Images')) ?></th>
+        <th class="data-grid-th"><?= $e(__('Position')) ?></th>
+        <th class="data-grid-th"><span class="hidden"><?= $e(__('Actions')) ?></span></th>
+    </tr></thead>
+    <tbody>
+    <?php foreach ($rows as $row): ?>
+        <tr>
+            <td><?= (int)$row['album_id'] ?></td>
+            <td><?= $e($row['title'] ?: __('Not translated')) ?></td>
+            <td><?= $e($row['url_key'] ?: '—') ?></td>
+            <td><?= $e($row['is_active'] ? __('Yes') : __('No')) ?></td>
+            <td><?= $e($row['store_is_active'] === null ? __('Not published') : ($row['store_is_active'] ? __('Yes') : __('No'))) ?></td>
+            <td><?= (int)$row['item_count'] ?></td>
+            <td><?= (int)$row['position'] ?></td>
+            <td><a href="<?= $escaper->escapeUrl($block->getUrl('*/*/edit', ['album_id' => $row['album_id'], 'store' => $storeId])) ?>"><?= $e(__('Edit')) ?></a></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+<?php endif; ?>

@@ -1,0 +1,61 @@
+{
+    "name": "smcstylus/module-gallery",
+    "description": "Localized, secure and cache-friendly image galleries for Magento 2.",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "MIT",
+    "require": {
+        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0",
+        "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-config": "*",
+        "magento/module-media-storage": "*",
+        "magento/module-store": "*",
+        "magento/module-url-rewrite": "*",
+        "magento/module-widget": "*",
+        "smcstylus/module-main-core": ">=1.30.3",
+        "smcstylus/module-slider": ">=1.0.2"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"SMCstylus\\Gallery\\": ""}
+    },
+    "authors": [
+        {
+            "name": "Mihai Calin Simion",
+            "email": "simion.mihai.calin@gmail.com",
+            "homepage": "https://www.smcstylus.com/",
+            "role": "Lead Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/smcstylus/magento2-gallery/issues",
+        "source": "https://github.com/smcstylus/magento2-gallery"
+    },
+    "homepage": "https://github.com/smcstylus/magento2-gallery",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "extra": {
+        "map": [["*", "SMCstylus/Gallery"]],
+        "smcstylus": {
+            "icon_class": "ri-gallery-line",
+            "menu_group": "content",
+            "native_menu": {
+                "parent": "Magento_Backend::content",
+                "section": "Magento_Backend::content_elements",
+                "section_title": "Elements",
+                "pages": ["SMCstylus_Gallery::albums", "SMCstylus_Gallery::images"]
+            },
+            "release_date": "2026-11-14",
+            "urls": {
+                "repository": "https://github.com/smcstylus/magento2-gallery",
+                "docs": "https://github.com/smcstylus/magento2-gallery#readme",
+                "changelog": "https://github.com/smcstylus/magento2-gallery/blob/main/CHANGELOG.md"
+            },
+            "magento": {"min": "2.4.6", "maxTested": "2.4.6-p15"},
+            "php": {"min": "8.1", "maxTested": "8.1"},
+            "requires": ["SMCstylus_MainCore>=1.30.3", "SMCstylus_Slider>=1.0.2"],
+            "keywords": ["magento2", "gallery", "albums", "localized-urls", "smcstylus"]
+        }
+    }
+}

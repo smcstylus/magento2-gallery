@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * SMCstylus_Gallery - Admin route.
+ *
+ * @package   SMCstylus_Gallery
+ * @category  Content
+ * @version   1.0.0
+ * @license   MIT
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com>
+ * @author    SMCstylus Dev Team <https://www.smcstylus.com/>
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:App/etc/routes.xsd">
+    <router id="admin">
+        <route id="smcgallery" frontName="smcgallery">
+            <module name="SMCstylus_Gallery" after="Magento_Backend"/>
+        </route>
+    </router>
+</config>

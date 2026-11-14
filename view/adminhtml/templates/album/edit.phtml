@@ -1,0 +1,61 @@
+<?php
+/** @var \SMCstylus\Gallery\Block\Adminhtml\Album\Edit $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$album = $block->getAlbum();
+$storeId = $block->getStoreId();
+$selected = array_map('intval', $album['item_ids'] ?? []);
+$e = static fn($value) => $escaper->escapeHtml((string)$value);
+$attr = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+?>
+<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/edit')) ?>">
+    <?php if (!empty($album['album_id'])): ?><input type="hidden" name="album_id" value="<?= (int)$album['album_id'] ?>"><?php endif; ?>
+    <label for="smcgallery-edit-store"><?= $e(__('Editing Store View')) ?></label>
+    <select id="smcgallery-edit-store" name="store" class="admin__control-select">
+        <?php foreach ($block->getStoreOptions() as $option): ?>
+            <option value="<?= (int)$option['value'] ?>"<?= $option['value'] === $storeId ? ' selected' : '' ?>><?= $e($option['label']) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <button type="submit" class="action-default"><?= $e(__('Apply')) ?></button>
+</form>
+<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>">
+    <input type="hidden" name="form_key" value="<?= $attr($block->getFormKey()) ?>">
+    <input type="hidden" name="album_id" value="<?= (int)$album['album_id'] ?>">
+    <input type="hidden" name="store" value="<?= $storeId ?>">
+    <input type="hidden" name="version" value="<?= $attr($block->getVersion()) ?>">
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Album')) ?></span></legend>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-title"><span><?= $e(__('Title')) ?></span></label><div class="admin__field-control"><input id="gallery-title" class="admin__control-text required-entry" required maxlength="255" name="title" value="<?= $attr($album['title']) ?>"></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-url"><span><?= $e(__('URL Key')) ?></span></label><div class="admin__field-control"><input id="gallery-url" class="admin__control-text" maxlength="190" name="url_key" value="<?= $attr($album['url_key']) ?>"><div class="note"><?= $e(__('Leave empty only when creating the Store View translation. The title is converted once; later title changes keep the URL key.')) ?></div></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-description"><span><?= $e(__('Description')) ?></span></label><div class="admin__field-control"><textarea id="gallery-description" class="admin__control-textarea" name="description" rows="5"><?= $e($album['description']) ?></textarea></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-meta-title"><span><?= $e(__('Meta Title')) ?></span></label><div class="admin__field-control"><input id="gallery-meta-title" class="admin__control-text" maxlength="255" name="meta_title" value="<?= $attr($album['meta_title']) ?>"></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-meta-description"><span><?= $e(__('Meta Description')) ?></span></label><div class="admin__field-control"><textarea id="gallery-meta-description" class="admin__control-textarea" name="meta_description" rows="3"><?= $e($album['meta_description']) ?></textarea></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-position"><span><?= $e(__('Position')) ?></span></label><div class="admin__field-control"><input id="gallery-position" class="admin__control-text validate-digits" type="number" min="0" name="position" value="<?= (int)$album['position'] ?>"></div></div>
+        <div class="admin__field"><div class="admin__field-control"><label><input type="checkbox" name="is_active" value="1"<?= !empty($album['is_active']) ? ' checked' : '' ?>> <?= $e(__('Globally active')) ?></label></div></div>
+        <div class="admin__field"><div class="admin__field-control"><label><input type="checkbox" name="store_is_active" value="1"<?= !empty($album['store_is_active']) ? ' checked' : '' ?>> <?= $e(__('Published in this Store View')) ?></label></div></div>
+    </fieldset>
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Images')) ?></span></legend>
+        <?php if (!$block->getItems()): ?>
+            <p><?= $e(__('The image library is empty. Upload images from the Images page first.')) ?></p>
+        <?php else: ?>
+            <?php foreach ($block->getItems() as $item): $id = (int)$item['item_id']; ?>
+                <div class="admin__field"><div class="admin__field-control">
+                    <label><input type="checkbox" name="item_ids[]" value="<?= $id ?>"<?= in_array($id, $selected, true) ? ' checked' : '' ?>> #<?= $id ?> <?= $e($item['title'] ?: $item['image_path'] ?: $item['video_url']) ?></label>
+                    <label><input type="radio" name="cover_item_id" value="<?= $id ?>"<?= (int)$album['cover_item_id'] === $id ? ' checked' : '' ?>> <?= $e(__('Cover')) ?></label>
+                </div></div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </fieldset>
+    <div class="admin__data-grid-header-row">
+        <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['store' => $storeId])) ?>"><?= $e(__('Back')) ?></a>
+        <button type="submit" class="action-primary"><span><?= $e(__('Save Album')) ?></span></button>
+    </div>
+</form>
+<?php if (!empty($album['album_id'])): ?>
+<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/delete')) ?>" onsubmit="return confirm(<?= $attr(json_encode((string)__('Delete this album? The images remain in the library.'), JSON_HEX_APOS | JSON_HEX_QUOT)) ?>)">
+    <input type="hidden" name="form_key" value="<?= $attr($block->getFormKey()) ?>">
+    <input type="hidden" name="album_id" value="<?= (int)$album['album_id'] ?>">
+    <input type="hidden" name="store" value="<?= $storeId ?>">
+    <button type="submit" class="action-delete"><span><?= $e(__('Delete Album')) ?></span></button>
+</form>
+<?php endif; ?>

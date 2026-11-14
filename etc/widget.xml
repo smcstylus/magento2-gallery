@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Widget:etc/widget.xsd">
+    <widget id="smcstylus_gallery_album" class="SMCstylus\Gallery\Block\Widget" is_email_compatible="false">
+        <label translate="true">SMCstylus Gallery Album</label>
+        <description translate="true">Displays one localized Gallery album as a grid or Slider gallery.</description>
+        <parameters>
+            <parameter name="album_id" xsi:type="select" required="true" visible="true" sort_order="10" source_model="SMCstylus\Gallery\Model\Config\Source\Album">
+                <label translate="true">Album</label>
+            </parameter>
+            <parameter name="mode" xsi:type="select" required="true" visible="true" sort_order="20" source_model="SMCstylus\Gallery\Model\Config\Source\WidgetMode">
+                <label translate="true">Display</label>
+            </parameter>
+            <parameter name="limit" xsi:type="text" required="true" visible="true" sort_order="30">
+                <label translate="true">Maximum Images</label>
+                <value>12</value>
+            </parameter>
+        </parameters>
+    </widget>
+</widgets>

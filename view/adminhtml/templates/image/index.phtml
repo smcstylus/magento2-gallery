@@ -1,0 +1,44 @@
+<?php
+/** @var \SMCstylus\Gallery\Block\Adminhtml\Image\Index $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$storeId = $block->getStoreId();
+$rows = $block->getRows();
+$e = static fn($value) => $escaper->escapeHtml((string)$value);
+?>
+<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>">
+    <label for="smcgallery-image-store"><?= $e(__('Store View')) ?></label>
+    <select id="smcgallery-image-store" name="store" class="admin__control-select">
+        <?php foreach ($block->getStoreOptions() as $option): ?>
+            <option value="<?= (int)$option['value'] ?>"<?= $option['value'] === $storeId ? ' selected' : '' ?>><?= $e($option['label']) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <button type="submit" class="action-default"><?= $e(__('Apply')) ?></button>
+</form>
+<form method="post" enctype="multipart/form-data" action="<?= $escaper->escapeUrl($block->getUrl('*/*/upload')) ?>">
+    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+    <input type="hidden" name="store" value="<?= $storeId ?>">
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Upload Image')) ?></span></legend>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-image-file"><span><?= $e(__('Image')) ?></span></label><div class="admin__field-control"><input id="gallery-image-file" type="file" name="image" accept="image/jpeg,image/png,image/webp" required><div class="note"><?= $e(__('JPG, PNG or WebP; maximum 10 MB, 6000 px per side and 36 megapixels. The file is safely re-encoded before publication.')) ?></div></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-upload-title"><span><?= $e(__('Title')) ?></span></label><div class="admin__field-control"><input id="gallery-upload-title" class="admin__control-text" maxlength="255" name="title"></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-upload-alt"><span><?= $e(__('Alternative Text')) ?></span></label><div class="admin__field-control"><input id="gallery-upload-alt" class="admin__control-text" maxlength="255" name="alt_text"></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-upload-description"><span><?= $e(__('Description')) ?></span></label><div class="admin__field-control"><textarea id="gallery-upload-description" class="admin__control-textarea" name="description" rows="3"></textarea></div></div>
+        <div class="admin__field"><label class="admin__field-label" for="gallery-upload-video"><span><?= $e(__('YouTube / Vimeo URL')) ?></span></label><div class="admin__field-control"><input id="gallery-upload-video" class="admin__control-text" type="url" name="video_url"><div class="note"><?= $e(__('Optional. The uploaded image is used as the video poster.')) ?></div></div></div>
+        <div class="admin__field"><div class="admin__field-control"><label><input type="checkbox" name="is_active" value="1" checked> <?= $e(__('Globally active')) ?></label></div></div>
+        <button type="submit" class="action-primary"><span><?= $e(__('Upload Image')) ?></span></button>
+    </fieldset>
+</form>
+<?php if (!$rows): ?>
+    <p><?= $e(__('No images have been added yet.')) ?></p>
+<?php else: ?>
+<table class="data-grid">
+    <thead><tr><th class="data-grid-th"><?= $e(__('ID')) ?></th><th class="data-grid-th"><?= $e(__('Preview')) ?></th><th class="data-grid-th"><?= $e(__('Title')) ?></th><th class="data-grid-th"><?= $e(__('File')) ?></th><th class="data-grid-th"><?= $e(__('Dimensions')) ?></th><th class="data-grid-th"><?= $e(__('Active')) ?></th><th class="data-grid-th"><?= $e(__('Action')) ?></th></tr></thead>
+    <tbody><?php foreach ($rows as $row): ?><tr>
+        <td><?= (int)$row['item_id'] ?></td>
+        <td><?php if ($row['type'] === 'image' && $row['image_path']): ?><img src="<?= $escaper->escapeUrl($block->getImageUrl((string)$row['image_path'])) ?>" alt="" loading="lazy" style="display:block;width:80px;height:60px;object-fit:cover"><?php else: ?>—<?php endif; ?></td>
+        <td><?= $e($row['title'] ?: '—') ?></td><td><?= $e($row['image_path'] ?: $row['video_url']) ?></td>
+        <td><?= (int)$row['width'] ?> × <?= (int)$row['height'] ?></td><td><?= $e($row['is_active'] ? __('Yes') : __('No')) ?></td>
+        <td><a href="<?= $escaper->escapeUrl($block->getUrl('*/*/edit', ['item_id' => (int)$row['item_id'], 'store' => $storeId])) ?>"><?= $e(__('Edit')) ?></a></td>
+    </tr><?php endforeach; ?></tbody>
+</table>
+<?php endif; ?>

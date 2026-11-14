@@ -1,0 +1,30 @@
+Gallery,Galleria
+"No gallery albums are available.","Non sono disponibili album della galleria."
+"%1 images","%1 immagini"
+"Gallery pages","Pagine della galleria"
+"This album has no published images.","Questo album non contiene immagini pubblicate."
+"Album pages","Pagine dell’album"
+Grid,Griglia
+"Slider Gallery","Galleria Slider"
+"SMCstylus Gallery Album","Album SMCstylus Gallery"
+"Displays one localized Gallery album as a grid or Slider gallery.","Mostra un album localizzato come griglia o galleria Slider."
+Album,Album
+Display,Visualizzazione
+"Maximum Images","Numero massimo di immagini"
+"Enable Gallery Storefront","Attiva la galleria nel negozio"
+"Keep disabled until content and localized URLs have been verified for this scope.","Lascia disattivato finché contenuti e URL localizzati non sono stati verificati per questa vista negozio."
+"Gallery URL Prefix","Prefisso URL della galleria"
+"Set this per Store View, for example galerie, galleria or gallery.","Configura separatamente per ogni vista negozio, ad esempio galerie, galleria o gallery."
+"Upload Image","Carica immagine"
+"YouTube / Vimeo URL","URL YouTube / Vimeo"
+"Optional. The uploaded image is used as the video poster.","Facoltativo. L’immagine caricata viene usata come poster del video."
+"Alternative Text","Testo alternativo"
+"Globally active","Attiva globalmente"
+"Published in this Store View","Pubblicato in questa vista negozio"
+"Save Album","Salva album"
+"Save Image","Salva immagine"
+"Delete Image","Elimina immagine"
+"Gallery Albums","Album della galleria"
+"Gallery Images","Immagini della galleria"
+"Store View","Vista negozio"
+Apply,Applica

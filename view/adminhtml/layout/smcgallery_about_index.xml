@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="admin-1column"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="smc_admin_page"/><update handle="smcgallery_nav"/>
+    <body><referenceContainer name="content"><block class="SMCstylus\Gallery\Block\Adminhtml\About\Index" name="smcgallery.about" template="SMCstylus_MainCore::about.phtml"/></referenceContainer></body>
+</page>
