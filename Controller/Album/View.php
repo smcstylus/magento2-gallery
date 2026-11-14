@@ -1,4 +1,12 @@
 <?php
+/**
+ * SMCstylus Gallery – Storefront: album page.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
 declare(strict_types=1);
 
 namespace SMCstylus\Gallery\Controller\Album;
@@ -39,6 +47,13 @@ class View implements HttpGetActionInterface
         }
         $page = $this->pageFactory->create();
         $page->getConfig()->getTitle()->set((string)($album['meta_title'] ?: $album['title']));
+        $crumbs = $page->getLayout()->getBlock('breadcrumbs');
+        if ($crumbs) {
+            $prefix = trim((string)$store->getConfig('smc_gallery/general/url_prefix'), '/');
+            $crumbs->addCrumb('home', ['label' => __('Home'), 'title' => __('Go to Home Page'), 'link' => $store->getBaseUrl()]);
+            $crumbs->addCrumb('gallery', ['label' => __('Gallery'), 'title' => __('Gallery'), 'link' => $store->getBaseUrl() . $prefix]);
+            $crumbs->addCrumb('album', ['label' => $album['title'], 'title' => $album['title']]);
+        }
         if ($album['meta_description']) {
             $page->getConfig()->setDescription((string)$album['meta_description']);
         }

@@ -1,4 +1,12 @@
 <?php
+/**
+ * SMCstylus Gallery – Gallery URL rewrites: prefixes, album paths and their redirect history.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
 declare(strict_types=1);
 
 namespace SMCstylus\Gallery\Model;
@@ -77,6 +85,15 @@ class UrlManager
         $this->resource->getConnection()->delete(
             $this->resource->getTableName('url_rewrite'),
             ['entity_type = ?' => self::ALBUM_TYPE, 'entity_id = ?' => $albumId]
+        );
+    }
+
+    /** Drop the album's current and historic paths in one Store View, used when its translation is removed. */
+    public function deleteAlbumStore(int $albumId, int $storeId): void
+    {
+        $this->resource->getConnection()->delete(
+            $this->resource->getTableName('url_rewrite'),
+            ['entity_type = ?' => self::ALBUM_TYPE, 'entity_id = ?' => $albumId, 'store_id = ?' => $storeId]
         );
     }
 

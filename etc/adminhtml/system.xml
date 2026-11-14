@@ -1,4 +1,14 @@
 <?xml version="1.0"?>
+<!--
+/**
+ * SMCstylus Gallery – Settings.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
+-->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
@@ -8,6 +18,11 @@
             <resource>SMCstylus_Gallery::config</resource>
             <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>General</label>
+                <!-- Keeps the section reachable from Default/Website scope, where the real fields are hidden. -->
+                <field id="scope_notice" translate="comment" sortOrder="5" showInDefault="1" showInWebsite="1" showInStore="0">
+                    <frontend_model>SMCstylus\MainCore\Block\Adminhtml\System\Config\Head</frontend_model>
+                    <comment>The storefront switch and the URL prefix are set per Store View. Choose a Store View in the Scope switcher above to see them.</comment>
+                </field>
                 <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="0" showInWebsite="0" showInStore="1" canRestore="0">
                     <label>Enable Gallery Storefront</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
@@ -19,6 +34,23 @@
                     <backend_model>SMCstylus\Gallery\Model\Config\Backend\UrlPrefix</backend_model>
                     <validate>required-entry validate-code</validate>
                     <comment>Set this per Store View, for example galerie, galleria or gallery.</comment>
+                </field>
+            </group>
+            <group id="page" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Gallery Page</label>
+                <field id="title" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Page Title</label>
+                    <comment>Heading of the album list. Empty: "Gallery", translated.</comment>
+                </field>
+                <field id="block_top" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>CMS Block Above the Albums</label>
+                    <validate>validate-identifier</validate>
+                    <comment>Identifier of a CMS block shown full width above the album list, for example a banner. When it is set, the page title becomes a second-level heading, as the banner usually brings its own.</comment>
+                </field>
+                <field id="block_bottom" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>CMS Block Below the Albums</label>
+                    <validate>validate-identifier</validate>
+                    <comment>Identifier of a CMS block shown under the album list.</comment>
                 </field>
             </group>
         </section>

@@ -1,4 +1,12 @@
 <?php
+/**
+ * SMCstylus Gallery – album page and album widget.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
 /** @var \SMCstylus\Gallery\Block\Album $block */
 /** @var \Magento\Framework\Escaper $escaper */
 $album = $block->getAlbum();
@@ -9,7 +17,7 @@ $useSlider = $slider->isOn('album') && count($items) > 0 && (!$isWidget || $bloc
 $e = static fn($value) => $escaper->escapeHtml((string)$value);
 $titleId = $isWidget ? $block->domId() : 'smcgallery-album-title-' . (int)$album['album_id'];
 ?>
-<<?= $isWidget ? 'section' : 'main' ?> class="smcgallery" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>">
+<<?= $isWidget ? 'section' : 'article' ?> class="smcgallery" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>">
     <<?= $isWidget ? 'h2' : 'h1' ?> id="<?= $escaper->escapeHtmlAttr($titleId) ?>"><?= $e($album['title']) ?></<?= $isWidget ? 'h2' : 'h1' ?>>
     <?php if ($album['description']): ?><p class="smcgallery-description"><?= nl2br($e($album['description'])) ?></p><?php endif; ?>
     <?php if (!$items): ?>
@@ -23,8 +31,9 @@ $titleId = $isWidget ? $block->domId() : 'smcgallery-album-title-' . (int)$album
                 'img' => $block->mediaUrl($block->imagePath($item, 1280)),
                 'full' => $full,
                 'thumb' => $block->mediaUrl($block->imagePath($item, 320)),
-                'caption' => (string)($item['item_title'] ?: $item['alt_text'] ?: ''),
-                'description' => (string)($item['item_description'] ?: ''),
+                'caption' => $caption = (string)($item['item_title'] ?: $item['alt_text'] ?: ''),
+                // migrated texts often repeat the title as description: shown once
+                'description' => trim((string)$item['item_description']) !== trim($caption) ? (string)$item['item_description'] : '',
                 'type' => $item['type'] === 'video' ? 'video' : 'image',
                 'videoUrl' => (string)($item['video_url'] ?: ''),
             ];
@@ -32,7 +41,7 @@ $titleId = $isWidget ? $block->domId() : 'smcgallery-album-title-' . (int)$album
         $first = $items[0];
         $ratio = max(1, (int)$first['width']) . ' / ' . max(1, (int)$first['height']);
         $id = 'smcgallery-slider-' . (int)$album['album_id'] . '-' . (int)$album['page'];
-        $init = [$id => ['SMCstylus_Slider/js/gallery' => [
+        $init = ['#' . $id => ['SMCstylus_Slider/js/gallery' => [
             'data' => $galleryData,
             'index' => 0,
             'size' => [(int)$first['width'], (int)$first['height']],
@@ -69,4 +78,4 @@ $titleId = $isWidget ? $block->domId() : 'smcgallery-album-title-' . (int)$album
             <?php for ($page = 1; $page <= $album['pages']; $page++): ?><a href="<?= $escaper->escapeUrl($block->pageUrl($page)) ?>"<?= $page === $album['page'] ? ' aria-current="page"' : '' ?>><?= $page ?></a><?php endfor; ?>
         </nav>
     <?php endif; ?>
-</<?= $isWidget ? 'section' : 'main' ?>>
+</<?= $isWidget ? 'section' : 'article' ?>>

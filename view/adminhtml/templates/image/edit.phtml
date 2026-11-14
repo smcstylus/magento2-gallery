@@ -1,43 +1,129 @@
 <?php
+/**
+ * SMCstylus Gallery – image form.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
+declare(strict_types=1);
+
 /** @var \SMCstylus\Gallery\Block\Adminhtml\Image\Edit $block */
 /** @var \Magento\Framework\Escaper $escaper */
 $item = $block->getItem();
-$storeId = $block->getStoreId();
+$itemId = (int)$item['item_id'];
+$albums = $block->getAlbums();
+$defaults = $block->getTexts(0);
 $e = static fn($value) => $escaper->escapeHtml((string)$value);
-$attr = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+$at = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+$labels = ['title' => __('Title'), 'alt_text' => __('Alternative Text'), 'description' => __('Description')];
+$field = static function (int $storeId, string $name, ?string $value, bool $useDefault) use ($e, $at, $labels, $defaults): string {
+    $id = 'smcgallery-s' . $storeId . '-' . $name;
+    $input = $name === 'description'
+        ? '<textarea id="' . $id . '" class="admin__control-textarea" rows="3" name="stores[' . $storeId . '][' . $name . ']">' . $e($value) . '</textarea>'
+        : '<input id="' . $id . '" class="admin__control-text" maxlength="255" name="stores[' . $storeId . '][' . $name . ']" value="' . $at($value) . '">';
+    $html = '<div class="admin__field"><label class="admin__field-label" for="' . $id . '"><span>' . $e($labels[$name]) . '</span></label>'
+        . '<div class="admin__field-control">' . $input;
+    if ($storeId > 0) {
+        $html .= '<label class="smcgallery-default"><input type="checkbox" data-smcgallery-default="' . $id . '"' . ($useDefault ? ' checked' : '') . '> '
+            . $e(__('Use default')) . ((string)$defaults[$name] !== '' ? ': ' . $e(mb_strimwidth((string)$defaults[$name], 0, 60, '…')) : '') . '</label>';
+    } elseif ($name === 'alt_text') {
+        $html .= '<div class="smcgallery-hint">' . $e(__('Describes the picture for screen readers and search engines.')) . '</div>';
+    }
+
+    return $html . '</div></div>';
+};
 ?>
-<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/edit')) ?>">
-    <input type="hidden" name="item_id" value="<?= (int)$item['item_id'] ?>">
-    <label for="smcgallery-image-edit-store"><?= $e(__('Editing Store View')) ?></label>
-    <select id="smcgallery-image-edit-store" name="store" class="admin__control-select">
-        <?php foreach ($block->getStoreOptions() as $option): ?>
-            <option value="<?= (int)$option['value'] ?>"<?= $option['value'] === $storeId ? ' selected' : '' ?>><?= $e($option['label']) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <button type="submit" class="action-default"><?= $e(__('Apply')) ?></button>
-</form>
-<div style="margin:1.5rem 0"><img src="<?= $escaper->escapeUrl($block->getImageUrl()) ?>" alt="" style="display:block;max-width:320px;max-height:240px;width:auto;height:auto"></div>
-<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>">
-    <input type="hidden" name="form_key" value="<?= $attr($block->getFormKey()) ?>">
-    <input type="hidden" name="item_id" value="<?= (int)$item['item_id'] ?>">
-    <input type="hidden" name="store" value="<?= $storeId ?>">
-    <input type="hidden" name="version" value="<?= $attr($block->getVersion()) ?>">
-    <fieldset class="admin__fieldset">
-        <legend class="admin__legend"><span><?= $e(__('Image Text')) ?></span></legend>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-image-title"><span><?= $e(__('Title')) ?></span></label><div class="admin__field-control"><input id="gallery-image-title" class="admin__control-text" maxlength="255" name="title" value="<?= $attr($item['title']) ?>"></div></div>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-image-alt"><span><?= $e(__('Alternative Text')) ?></span></label><div class="admin__field-control"><input id="gallery-image-alt" class="admin__control-text" maxlength="255" name="alt_text" value="<?= $attr($item['alt_text']) ?>"></div></div>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-image-description"><span><?= $e(__('Description')) ?></span></label><div class="admin__field-control"><textarea id="gallery-image-description" class="admin__control-textarea" name="description" rows="5"><?= $e($item['description']) ?></textarea></div></div>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-image-video"><span><?= $e(__('YouTube / Vimeo URL')) ?></span></label><div class="admin__field-control"><input id="gallery-image-video" class="admin__control-text" type="url" name="video_url" value="<?= $attr($item['video_url']) ?>"><div class="note"><?= $e(__('Optional. The image remains the poster. Only validated HTTPS YouTube and Vimeo links are accepted.')) ?></div></div></div>
-        <div class="admin__field"><div class="admin__field-control"><label><input type="checkbox" name="is_active" value="1"<?= !empty($item['is_active']) ? ' checked' : '' ?>> <?= $e(__('Globally active')) ?></label></div></div>
-    </fieldset>
-    <div class="admin__data-grid-header-row">
-        <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['store' => $storeId])) ?>"><?= $e(__('Back')) ?></a>
-        <button type="submit" class="action-primary"><span><?= $e(__('Save Image')) ?></span></button>
+<form id="smcgallery-image-form" class="smcgallery-form" method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>"
+      data-mage-init='{"SMCstylus_Gallery/js/form": {}}'>
+    <input type="hidden" name="form_key" value="<?= $at($block->getFormKey()) ?>">
+    <input type="hidden" name="item_id" value="<?= $itemId ?>">
+    <input type="hidden" name="version" value="<?= $at($block->getVersion()) ?>">
+
+    <div class="smcgallery-bar">
+        <a class="action-default smcgallery-bar-back" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>"><?= $e(__('Back')) ?></a>
+        <?php if ($block->canDelete()): ?>
+            <button type="submit" class="action-default" form="smcgallery-image-delete" data-smcgallery-confirm="<?= $at(__('Delete this image and its files?')) ?>"><span><?= $e(__('Delete')) ?></span></button>
+        <?php endif; ?>
+        <?php if ($block->canSave()): ?>
+            <button type="submit" class="action-primary"><span><?= $e(__('Save Image')) ?></span></button>
+        <?php endif; ?>
     </div>
+
+    <div class="smcgallery-image-head">
+        <a href="<?= $escaper->escapeUrl($block->getImageUrl()) ?>" target="_blank" rel="noopener" title="<?= $at(__('Open the original')) ?>">
+            <img src="<?= $escaper->escapeUrl($block->getImageUrl(640)) ?>" alt="<?= $at($defaults['alt_text']) ?>" width="<?= (int)$item['width'] ?>" height="<?= (int)$item['height'] ?>">
+        </a>
+        <table class="smcgallery-facts">
+            <tr><th><?= $e(__('ID')) ?></th><td>#<?= $itemId ?></td></tr>
+            <tr><th><?= $e(__('Dimensions')) ?></th><td><?= (int)$item['width'] ?> × <?= (int)$item['height'] ?> px</td></tr>
+            <tr><th><?= $e(__('Size')) ?></th><td><?= round((int)$item['file_size'] / 1024) ?> KB</td></tr>
+            <tr><th><?= $e(__('Uploaded')) ?></th><td><?= $e($block->formatDate($item['created_at'], \IntlDateFormatter::MEDIUM, true)) ?></td></tr>
+            <tr><th><?= $e(__('Albums')) ?></th><td>
+                <?php if (!$albums): ?>
+                    <?= $e(__('Not used in any album.')) ?>
+                <?php else: ?>
+                    <ul class="smcgallery-albums-list">
+                        <?php foreach ($albums as $album): ?>
+                            <li><a href="<?= $escaper->escapeUrl($block->getUrl('*/album/edit', ['album_id' => $album['id']])) ?>"><?= $e($album['title']) ?></a><?= $album['cover'] ? ' · ' . $e(__('cover')) : '' ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <div class="smcgallery-hint"><?= $e(__('An image used in an album cannot be deleted.')) ?></div>
+                <?php endif; ?>
+            </td></tr>
+        </table>
+    </div>
+
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Image')) ?></span></legend>
+        <div class="admin__field">
+            <label class="admin__field-label"><span><?= $e(__('Status')) ?></span></label>
+            <div class="admin__field-control">
+                <label class="smcgallery-inline"><input type="checkbox" name="is_active" value="1"<?= !empty($item['is_active']) ? ' checked' : '' ?>> <?= $e(__('Active')) ?></label>
+                <div class="smcgallery-hint"><?= $e(__('An inactive image is hidden in every album.')) ?></div>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="smcgallery-video"><span><?= $e(__('YouTube / Vimeo URL')) ?></span></label>
+            <div class="admin__field-control">
+                <input id="smcgallery-video" class="admin__control-text" type="url" name="video_url" value="<?= $at($item['video_url']) ?>" placeholder="https://">
+                <div class="smcgallery-hint"><?= $e(__('Optional. The image becomes the poster of the video. Only HTTPS YouTube and Vimeo links are accepted.')) ?></div>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Texts per Store View')) ?></span></legend>
+        <details class="smcgallery-store" open>
+            <summary><?= $e(__('All Store Views (default)')) ?></summary>
+            <div class="smcgallery-store-body admin__fieldset">
+                <input type="hidden" name="stores[0][present]" value="1">
+                <?php foreach (array_keys($labels) as $name): ?>
+                    <?= /* @noEscape */ $field(0, $name, $defaults[$name], false) ?>
+                <?php endforeach; ?>
+            </div>
+        </details>
+        <?php foreach ($block->getStores() as $storeId => $storeName):
+            $texts = $block->getTexts($storeId);
+            $own = array_filter($texts, static fn($value): bool => $value !== null);
+            ?>
+            <details class="smcgallery-store"<?= $own ? ' open' : '' ?>>
+                <summary><?= $e($storeName) ?> <span class="smcgallery-chip smcgallery-chip--<?= $own ? 'on' : 'none' ?>"><?= $e($own ? __('Own texts') : __('Uses default')) ?></span></summary>
+                <div class="smcgallery-store-body admin__fieldset">
+                    <?php /* always posted, so a Store View switched fully to the defaults is saved too */ ?>
+                    <input type="hidden" name="stores[<?= (int)$storeId ?>][present]" value="1">
+                    <?php foreach (array_keys($labels) as $name): ?>
+                        <?= /* @noEscape */ $field($storeId, $name, $texts[$name], $texts[$name] === null) ?>
+                    <?php endforeach; ?>
+                </div>
+            </details>
+        <?php endforeach; ?>
+    </fieldset>
 </form>
-<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/delete')) ?>" onsubmit="return confirm(<?= $attr(json_encode((string)__('Delete this image?'), JSON_HEX_APOS | JSON_HEX_QUOT)) ?>)">
-    <input type="hidden" name="form_key" value="<?= $attr($block->getFormKey()) ?>">
-    <input type="hidden" name="item_id" value="<?= (int)$item['item_id'] ?>">
-    <input type="hidden" name="store" value="<?= $storeId ?>">
-    <button type="submit" class="action-delete"><span><?= $e(__('Delete Image')) ?></span></button>
-</form>
+<?php if ($block->canDelete()): ?>
+    <form id="smcgallery-image-delete" method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/delete')) ?>" hidden>
+        <input type="hidden" name="form_key" value="<?= $at($block->getFormKey()) ?>">
+        <input type="hidden" name="item_id" value="<?= $itemId ?>">
+    </form>
+<?php endif; ?>

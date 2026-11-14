@@ -1,0 +1,58 @@
+<?php
+/**
+ * SMCstylus Gallery – image upload form.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
+declare(strict_types=1);
+
+/** @var \SMCstylus\Gallery\Block\Adminhtml\Image\Upload $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$e = static fn($value) => $escaper->escapeHtml((string)$value);
+$at = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+?>
+<form id="smcgallery-upload-form" class="smcgallery-form" method="post" enctype="multipart/form-data"
+      action="<?= $escaper->escapeUrl($block->getUrl('*/*/upload')) ?>" data-mage-init='{"SMCstylus_Gallery/js/form": {}}'>
+    <input type="hidden" name="form_key" value="<?= $at($block->getFormKey()) ?>">
+
+    <div class="smcgallery-bar">
+        <a class="action-default smcgallery-bar-back" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>"><?= $e(__('Back')) ?></a>
+        <button type="submit" class="action-primary"><span><?= $e(__('Upload Images')) ?></span></button>
+    </div>
+
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Images')) ?></span></legend>
+        <div class="smcgallery-drop" data-smcgallery-drop>
+            <input type="file" id="smcgallery-files" name="images[]" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="smcgallery-files-hint">
+            <p id="smcgallery-files-hint" class="smcgallery-hint"><?= $e(__('Or drop the files here. JPG, PNG or WebP, up to 20 at a time; each at most 10 MB, 6000 px per side and 36 megapixels. Every image is re-encoded and resized for phones, tablets and screens before it is published.')) ?></p>
+            <ul class="smcgallery-files" data-smcgallery-files></ul>
+        </div>
+    </fieldset>
+
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('After Upload')) ?></span></legend>
+        <div class="admin__field">
+            <label class="admin__field-label"><span><?= $e(__('Status')) ?></span></label>
+            <div class="admin__field-control">
+                <label class="smcgallery-inline"><input type="checkbox" name="is_active" value="1" checked> <?= $e(__('Active')) ?></label>
+            </div>
+        </div>
+        <?php if ($block->canEditAlbums()): ?>
+            <div class="admin__field">
+                <label class="admin__field-label" for="smcgallery-upload-album"><span><?= $e(__('Add to Album')) ?></span></label>
+                <div class="admin__field-control">
+                    <select id="smcgallery-upload-album" name="album_id" class="admin__control-select">
+                        <option value="0"><?= $e(__('No album, only the library')) ?></option>
+                        <?php foreach ($block->getAlbumOptions() as $id => $title): ?>
+                            <option value="<?= (int)$id ?>"<?= $id === $block->getSelectedAlbum() ? ' selected' : '' ?>><?= $e($title) ?> (#<?= (int)$id ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="smcgallery-hint"><?= $e(__('The images are added at the end of the album. Titles and alternative texts are added afterwards on each image.')) ?></div>
+                </div>
+            </div>
+        <?php endif; ?>
+    </fieldset>
+</form>

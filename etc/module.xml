@@ -1,7 +1,17 @@
 <?xml version="1.0"?>
+<!--
+/**
+ * SMCstylus Gallery – Module declaration.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
+-->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
-    <module name="SMCstylus_Gallery" setup_version="1.0.0">
+    <module name="SMCstylus_Gallery" setup_version="1.1.0">
         <sequence>
             <module name="Magento_Backend"/>
             <module name="Magento_Config"/>

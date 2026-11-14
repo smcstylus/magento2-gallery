@@ -1,4 +1,12 @@
 <?php
+/**
+ * SMCstylus Gallery – Admin: delete one image and its files.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
 declare(strict_types=1);
 
 namespace SMCstylus\Gallery\Controller\Adminhtml\Image;
@@ -27,11 +35,11 @@ class Delete extends Action implements HttpPostActionInterface
     public function execute()
     {
         $itemId = max(0, (int)$this->getRequest()->getParam('item_id'));
-        $storeId = max(0, (int)$this->getRequest()->getParam('store'));
         try {
             $file = $this->items->delete($itemId);
             $this->storage->delete($file['path'], $file['variants']);
             $this->messageManager->addSuccessMessage(__('The image has been deleted.'));
+            return $this->resultRedirectFactory->create()->setPath('*/*/index');
         } catch (LocalizedException $e) {
             $this->messageManager->addErrorMessage($e->getMessage());
         } catch (\Throwable $e) {
@@ -41,6 +49,6 @@ class Delete extends Action implements HttpPostActionInterface
             );
             $this->messageManager->addErrorMessage(__('An unexpected error stopped the delete.'));
         }
-        return $this->resultRedirectFactory->create()->setPath('*/*/index', ['store' => $storeId]);
+        return $this->resultRedirectFactory->create()->setPath('*/*/edit', ['item_id' => $itemId]);
     }
 }

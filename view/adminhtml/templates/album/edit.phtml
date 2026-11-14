@@ -1,61 +1,185 @@
 <?php
+/**
+ * SMCstylus Gallery – album form.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
+declare(strict_types=1);
+
 /** @var \SMCstylus\Gallery\Block\Adminhtml\Album\Edit $block */
 /** @var \Magento\Framework\Escaper $escaper */
 $album = $block->getAlbum();
-$storeId = $block->getStoreId();
-$selected = array_map('intval', $album['item_ids'] ?? []);
+$albumId = $block->getAlbumId();
+$library = $block->getLibrary();
+$selected = $block->getSelectedIds();
+$cover = (int)($album['cover_item_id'] ?? 0);
 $e = static fn($value) => $escaper->escapeHtml((string)$value);
-$attr = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+$at = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+$card = static function (array $item, bool $inAlbum, int $position) use ($block, $cover, $e, $at): string {
+    $id = (int)$item['item_id'];
+    $title = (string)($item['title'] ?: '#' . $id);
+    $off = $inAlbum ? '' : ' disabled';
+    return '<li class="smcgallery-pick' . ($item['is_active'] ? '' : ' is-inactive') . '" data-smcgallery-item="' . $id . '"'
+        . ' data-smcgallery-search="' . $at(mb_strtolower($title . ' #' . $id)) . '">'
+        . '<span class="smcgallery-pick-img"><img src="' . $at($block->thumbUrl($item)) . '" alt="" loading="lazy"></span>'
+        . '<span class="smcgallery-pick-body">'
+        . '<span class="smcgallery-pick-title" title="' . $at($title) . '">' . $e($title) . '</span>'
+        . '<span class="smcgallery-pick-meta">#' . $id . ' · ' . (int)$item['width'] . ' × ' . (int)$item['height']
+        . ($item['type'] === 'video' ? ' · ' . $e(__('Video')) : '') . ($item['is_active'] ? '' : ' · ' . $e(__('Inactive'))) . '</span>'
+        . '<span class="smcgallery-pick-row" data-smcgallery-in-album' . ($inAlbum ? '' : ' hidden') . '>'
+        . '<label class="smcgallery-inline" title="' . $at(__('Position')) . '"># <input type="number" min="0" class="admin__control-text" name="positions[' . $id . ']" value="' . $position . '" aria-label="' . $at(__('Position')) . '"' . $off . '></label>'
+        . '<label class="smcgallery-inline"><input type="radio" name="cover_item_id" value="' . $id . '"' . ($inAlbum && $cover === $id ? ' checked' : '') . $off . '> ' . $e(__('Cover')) . '</label>'
+        . '</span>'
+        . '<span class="smcgallery-pick-row">'
+        . '<button type="button" class="action-default" data-smcgallery-remove' . ($inAlbum ? '' : ' hidden') . '>' . $e(__('Remove')) . '</button>'
+        . '<button type="button" class="action-default" data-smcgallery-add' . ($inAlbum ? ' hidden' : '') . '>' . $e(__('Add to album')) . '</button>'
+        . '</span></span></li>';
+};
 ?>
-<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/edit')) ?>">
-    <?php if (!empty($album['album_id'])): ?><input type="hidden" name="album_id" value="<?= (int)$album['album_id'] ?>"><?php endif; ?>
-    <label for="smcgallery-edit-store"><?= $e(__('Editing Store View')) ?></label>
-    <select id="smcgallery-edit-store" name="store" class="admin__control-select">
-        <?php foreach ($block->getStoreOptions() as $option): ?>
-            <option value="<?= (int)$option['value'] ?>"<?= $option['value'] === $storeId ? ' selected' : '' ?>><?= $e($option['label']) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <button type="submit" class="action-default"><?= $e(__('Apply')) ?></button>
-</form>
-<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>">
-    <input type="hidden" name="form_key" value="<?= $attr($block->getFormKey()) ?>">
-    <input type="hidden" name="album_id" value="<?= (int)$album['album_id'] ?>">
-    <input type="hidden" name="store" value="<?= $storeId ?>">
-    <input type="hidden" name="version" value="<?= $attr($block->getVersion()) ?>">
-    <fieldset class="admin__fieldset">
-        <legend class="admin__legend"><span><?= $e(__('Album')) ?></span></legend>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-title"><span><?= $e(__('Title')) ?></span></label><div class="admin__field-control"><input id="gallery-title" class="admin__control-text required-entry" required maxlength="255" name="title" value="<?= $attr($album['title']) ?>"></div></div>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-url"><span><?= $e(__('URL Key')) ?></span></label><div class="admin__field-control"><input id="gallery-url" class="admin__control-text" maxlength="190" name="url_key" value="<?= $attr($album['url_key']) ?>"><div class="note"><?= $e(__('Leave empty only when creating the Store View translation. The title is converted once; later title changes keep the URL key.')) ?></div></div></div>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-description"><span><?= $e(__('Description')) ?></span></label><div class="admin__field-control"><textarea id="gallery-description" class="admin__control-textarea" name="description" rows="5"><?= $e($album['description']) ?></textarea></div></div>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-meta-title"><span><?= $e(__('Meta Title')) ?></span></label><div class="admin__field-control"><input id="gallery-meta-title" class="admin__control-text" maxlength="255" name="meta_title" value="<?= $attr($album['meta_title']) ?>"></div></div>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-meta-description"><span><?= $e(__('Meta Description')) ?></span></label><div class="admin__field-control"><textarea id="gallery-meta-description" class="admin__control-textarea" name="meta_description" rows="3"><?= $e($album['meta_description']) ?></textarea></div></div>
-        <div class="admin__field"><label class="admin__field-label" for="gallery-position"><span><?= $e(__('Position')) ?></span></label><div class="admin__field-control"><input id="gallery-position" class="admin__control-text validate-digits" type="number" min="0" name="position" value="<?= (int)$album['position'] ?>"></div></div>
-        <div class="admin__field"><div class="admin__field-control"><label><input type="checkbox" name="is_active" value="1"<?= !empty($album['is_active']) ? ' checked' : '' ?>> <?= $e(__('Globally active')) ?></label></div></div>
-        <div class="admin__field"><div class="admin__field-control"><label><input type="checkbox" name="store_is_active" value="1"<?= !empty($album['store_is_active']) ? ' checked' : '' ?>> <?= $e(__('Published in this Store View')) ?></label></div></div>
-    </fieldset>
-    <fieldset class="admin__fieldset">
-        <legend class="admin__legend"><span><?= $e(__('Images')) ?></span></legend>
-        <?php if (!$block->getItems()): ?>
-            <p><?= $e(__('The image library is empty. Upload images from the Images page first.')) ?></p>
-        <?php else: ?>
-            <?php foreach ($block->getItems() as $item): $id = (int)$item['item_id']; ?>
-                <div class="admin__field"><div class="admin__field-control">
-                    <label><input type="checkbox" name="item_ids[]" value="<?= $id ?>"<?= in_array($id, $selected, true) ? ' checked' : '' ?>> #<?= $id ?> <?= $e($item['title'] ?: $item['image_path'] ?: $item['video_url']) ?></label>
-                    <label><input type="radio" name="cover_item_id" value="<?= $id ?>"<?= (int)$album['cover_item_id'] === $id ? ' checked' : '' ?>> <?= $e(__('Cover')) ?></label>
-                </div></div>
-            <?php endforeach; ?>
+<form id="smcgallery-album-form" class="smcgallery-form" method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>"
+      data-mage-init='{"SMCstylus_Gallery/js/form": {}}'>
+    <input type="hidden" name="form_key" value="<?= $at($block->getFormKey()) ?>">
+    <input type="hidden" name="album_id" value="<?= $albumId ?>">
+    <input type="hidden" name="version" value="<?= $at($album['version'] ?? '') ?>">
+
+    <div class="smcgallery-bar">
+        <a class="action-default smcgallery-bar-back" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>"><?= $e(__('Back')) ?></a>
+        <?php if ($block->canDelete()): ?>
+            <button type="submit" class="action-default" form="smcgallery-album-delete" data-smcgallery-confirm="<?= $at(__('Delete this album and its addresses? The images stay in the library.')) ?>"><span><?= $e(__('Delete')) ?></span></button>
         <?php endif; ?>
-    </fieldset>
-    <div class="admin__data-grid-header-row">
-        <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['store' => $storeId])) ?>"><?= $e(__('Back')) ?></a>
         <button type="submit" class="action-primary"><span><?= $e(__('Save Album')) ?></span></button>
     </div>
+
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Album')) ?></span></legend>
+        <div class="admin__field">
+            <label class="admin__field-label"><span><?= $e(__('Status')) ?></span></label>
+            <div class="admin__field-control">
+                <label class="smcgallery-inline"><input type="checkbox" name="is_active" value="1"<?= !empty($album['is_active']) ? ' checked' : '' ?>> <?= $e(__('Active')) ?></label>
+                <div class="smcgallery-hint"><?= $e(__('An inactive album is hidden in every Store View. To hide it in one Store View only, turn off "Published" there.')) ?></div>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="smcgallery-position"><span><?= $e(__('Position')) ?></span></label>
+            <div class="admin__field-control">
+                <input id="smcgallery-position" class="admin__control-text" type="number" min="0" name="position" value="<?= (int)$album['position'] ?>" style="max-width:120px">
+                <div class="smcgallery-hint"><?= $e(__('Order on the gallery page; lower numbers come first.')) ?></div>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Store Views')) ?></span></legend>
+        <p class="smcgallery-hint" style="margin:0 0 16px"><?= $e(__('Each Store View has its own title, address and texts. An album shows in a Store View only when it has a title there and "Published" is Yes. Leave the title empty to remove the translation.')) ?></p>
+        <?php foreach ($block->getStores() as $storeId => $storeName):
+            $v = $block->getStoreValues($storeId);
+            $p = 'stores[' . $storeId . ']';
+            $translated = trim((string)$v['title']) !== '';
+            [$chip, $state] = match (true) {
+                !$translated => ['none', __('Not translated')],
+                (bool)$v['is_active'] => ['on', __('Published')],
+                default => ['off', __('Not published')],
+            };
+            $publicUrl = $block->getPublicUrl($storeId);
+            $fid = 'smcgallery-s' . $storeId . '-';
+            ?>
+            <details class="smcgallery-store"<?= $translated ? ' open' : '' ?>>
+                <summary><?= $e($storeName) ?> <span class="smcgallery-chip smcgallery-chip--<?= $chip ?>"><?= $e($state) ?></span></summary>
+                <div class="smcgallery-store-body admin__fieldset">
+                    <div class="admin__field">
+                        <label class="admin__field-label" for="<?= $fid ?>active"><span><?= $e(__('Published')) ?></span></label>
+                        <div class="admin__field-control">
+                            <select id="<?= $fid ?>active" class="admin__control-select" name="<?= $at($p . '[is_active]') ?>">
+                                <option value="1"<?= $v['is_active'] ? ' selected' : '' ?>><?= $e(__('Yes')) ?></option>
+                                <option value="0"<?= $v['is_active'] ? '' : ' selected' ?>><?= $e(__('No')) ?></option>
+                            </select>
+                            <?php if (!$block->isStorefrontOn($storeId)): ?>
+                                <div class="smcgallery-hint"><?= $e(__('The gallery is turned off in this Store View (Settings), so nothing shows there yet.')) ?></div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div class="admin__field">
+                        <label class="admin__field-label" for="<?= $fid ?>title"><span><?= $e(__('Title')) ?></span></label>
+                        <div class="admin__field-control">
+                            <input id="<?= $fid ?>title" class="admin__control-text" maxlength="255" name="<?= $at($p . '[title]') ?>" value="<?= $at($v['title']) ?>">
+                        </div>
+                    </div>
+                    <div class="admin__field">
+                        <label class="admin__field-label" for="<?= $fid ?>url"><span><?= $e(__('URL Key')) ?></span></label>
+                        <div class="admin__field-control">
+                            <input id="<?= $fid ?>url" class="admin__control-text" maxlength="190" name="<?= $at($p . '[url_key]') ?>" value="<?= $at($v['url_key']) ?>">
+                            <?php if ($publicUrl): ?>
+                                <div class="smcgallery-url"><a href="<?= $escaper->escapeUrl($publicUrl) ?>" target="_blank" rel="noopener"><?= $e($publicUrl) ?></a></div>
+                            <?php else: ?>
+                                <div class="smcgallery-hint"><?= $e(__('Empty: made from the title. Changing the title later keeps the address; the old address redirects when you change the key.')) ?></div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div class="admin__field">
+                        <label class="admin__field-label" for="<?= $fid ?>desc"><span><?= $e(__('Description')) ?></span></label>
+                        <div class="admin__field-control">
+                            <textarea id="<?= $fid ?>desc" class="admin__control-textarea" rows="4" name="<?= $at($p . '[description]') ?>"><?= $e($v['description']) ?></textarea>
+                        </div>
+                    </div>
+                    <div class="admin__field">
+                        <label class="admin__field-label" for="<?= $fid ?>mt"><span><?= $e(__('Meta Title')) ?></span></label>
+                        <div class="admin__field-control">
+                            <input id="<?= $fid ?>mt" class="admin__control-text" maxlength="255" name="<?= $at($p . '[meta_title]') ?>" value="<?= $at($v['meta_title']) ?>">
+                        </div>
+                    </div>
+                    <div class="admin__field">
+                        <label class="admin__field-label" for="<?= $fid ?>md"><span><?= $e(__('Meta Description')) ?></span></label>
+                        <div class="admin__field-control">
+                            <textarea id="<?= $fid ?>md" class="admin__control-textarea" rows="2" name="<?= $at($p . '[meta_description]') ?>"><?= $e($v['meta_description']) ?></textarea>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        <?php endforeach; ?>
+    </fieldset>
+
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Images in This Album')) ?></span></legend>
+        <p class="smcgallery-hint" style="margin:0 0 16px"><?= $e(__('Shown in the order of their numbers. The cover is the picture of the album on the gallery page.')) ?></p>
+        <?php if ($cover && !in_array($cover, $selected, true) && isset($library[$cover])): $coverItem = $library[$cover]; ?>
+            <div class="smcgallery-outside-cover">
+                <img src="<?= $at($block->thumbUrl($coverItem)) ?>" alt="" width="96">
+                <div>
+                    <label class="smcgallery-inline"><input type="radio" name="cover_item_id" value="<?= $cover ?>" checked> <?= $e(__('Cover: %1', $coverItem['title'] ?: '#' . $cover)) ?></label>
+                    <div class="smcgallery-hint"><?= $e(__('This cover is not one of the album images. Choose "Cover" on an image below to replace it.')) ?></div>
+                </div>
+            </div>
+        <?php endif; ?>
+        <p class="smcgallery-empty" data-smcgallery-empty="album"<?= $selected ? ' hidden' : '' ?>><?= $e(__('No images yet. Add them from the library below.')) ?></p>
+        <ul class="smcgallery-cards" data-smcgallery-list="album">
+            <?php foreach ($selected as $index => $id): ?>
+                <?= /* @noEscape */ $card($library[$id], true, ($index + 1) * 10) ?>
+            <?php endforeach; ?>
+        </ul>
+    </fieldset>
+
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><span><?= $e(__('Image Library')) ?></span></legend>
+        <div class="smcgallery-library-tools">
+            <input type="search" class="admin__control-text" data-smcgallery-filter placeholder="<?= $at(__('Search by title or #ID')) ?>" aria-label="<?= $at(__('Search the library')) ?>">
+            <a href="<?= $escaper->escapeUrl($block->getUrl('*/image/new')) ?>" target="_blank" rel="noopener"><?= $e(__('Upload new images')) ?></a>
+        </div>
+        <p class="smcgallery-empty" data-smcgallery-empty="library"<?= count($library) > count($selected) ? ' hidden' : '' ?>><?= $e(__('Every library image is already in this album.')) ?></p>
+        <ul class="smcgallery-cards" data-smcgallery-list="library">
+            <?php foreach ($library as $id => $item): ?>
+                <?php if (!in_array($id, $selected, true)): ?>
+                    <?= /* @noEscape */ $card($item, false, 0) ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </ul>
+    </fieldset>
 </form>
-<?php if (!empty($album['album_id'])): ?>
-<form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/delete')) ?>" onsubmit="return confirm(<?= $attr(json_encode((string)__('Delete this album? The images remain in the library.'), JSON_HEX_APOS | JSON_HEX_QUOT)) ?>)">
-    <input type="hidden" name="form_key" value="<?= $attr($block->getFormKey()) ?>">
-    <input type="hidden" name="album_id" value="<?= (int)$album['album_id'] ?>">
-    <input type="hidden" name="store" value="<?= $storeId ?>">
-    <button type="submit" class="action-delete"><span><?= $e(__('Delete Album')) ?></span></button>
-</form>
+<?php if ($block->canDelete()): ?>
+    <form id="smcgallery-album-delete" method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/delete')) ?>" hidden>
+        <input type="hidden" name="form_key" value="<?= $at($block->getFormKey()) ?>">
+        <input type="hidden" name="album_id" value="<?= $albumId ?>">
+    </form>
 <?php endif; ?>

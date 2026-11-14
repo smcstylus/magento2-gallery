@@ -1,9 +1,25 @@
 <?xml version="1.0"?>
+<!--
+/**
+ * SMCstylus Gallery – Album list page layout.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
+-->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <head><css src="SMCstylus_Gallery::css/gallery.css"/></head>
     <body>
+        <referenceBlock name="page.main.title" remove="true"/>
         <referenceBlock name="head.additional"><block class="SMCstylus\Gallery\Block\AlternateLinks" name="smc.gallery.alternates"/></referenceBlock>
-        <referenceContainer name="content"><block class="SMCstylus\Gallery\Block\Index" name="smc.gallery.index" template="SMCstylus_Gallery::index.phtml" cacheable="true"><arguments><argument name="cache_lifetime" xsi:type="number">86400</argument></arguments></block></referenceContainer>
+        <referenceContainer name="page.wrapper">
+            <block class="SMCstylus\Gallery\Block\CmsBlock" name="smc.gallery.block.top" before="main.content">
+                <arguments><argument name="config_path" xsi:type="string">smc_gallery/page/block_top</argument></arguments>
+            </block>
+        </referenceContainer>
+        <referenceContainer name="content"><block class="SMCstylus\Gallery\Block\Index" name="smc.gallery.index" template="SMCstylus_Gallery::index.phtml" cacheable="true"><arguments><argument name="cache_lifetime" xsi:type="number">86400</argument></arguments></block><block class="SMCstylus\Gallery\Block\CmsBlock" name="smc.gallery.block.bottom" after="smc.gallery.index"><arguments><argument name="config_path" xsi:type="string">smc_gallery/page/block_bottom</argument></arguments></block></referenceContainer>
     </body>
 </page>

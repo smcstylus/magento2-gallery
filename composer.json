@@ -2,7 +2,7 @@
     "name": "smcstylus/module-gallery",
     "description": "Localized, secure and cache-friendly image galleries for Magento 2.",
     "type": "magento2-module",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "license": "MIT",
     "require": {
         "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0",

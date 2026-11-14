@@ -1,4 +1,12 @@
 <?php
+/**
+ * SMCstylus Gallery – Admin: save an image's settings and its texts in every Store View.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
 declare(strict_types=1);
 
 namespace SMCstylus\Gallery\Controller\Adminhtml\Image;
@@ -24,19 +32,19 @@ class Save extends Action implements HttpPostActionInterface
 
     public function execute()
     {
-        $itemId = max(0, (int)$this->getRequest()->getParam('item_id'));
-        $storeId = max(0, (int)$this->getRequest()->getParam('store'));
+        $request = $this->getRequest();
+        $itemId = max(0, (int)$request->getParam('item_id'));
+        // a disabled "Use default" field is not posted, so it arrives as missing = use default
+        $stores = $request->getParam('stores', []);
         try {
             $this->items->save($itemId, [
-                'title' => $this->getRequest()->getParam('title'),
-                'description' => $this->getRequest()->getParam('description'),
-                'alt_text' => $this->getRequest()->getParam('alt_text'),
-                'video_url' => $this->getRequest()->getParam('video_url'),
-                'is_active' => $this->getRequest()->getParam('is_active', 0),
-            ], $storeId, (string)$this->getRequest()->getParam('version'));
-            $this->messageManager->addSuccessMessage(__('The image text has been saved for the selected Store View.'));
+                'is_active' => $request->getParam('is_active', '0'),
+                'video_url' => $request->getParam('video_url'),
+                'stores' => is_array($stores) ? $stores : [],
+            ], (string)$request->getParam('version'));
+            $this->messageManager->addSuccessMessage(__('The image has been saved.'));
         } catch (LocalizedException $e) {
-            $this->messageManager->addErrorMessage($e->getMessage());
+            $this->messageManager->addErrorMessage(__('The image was not saved. %1', $e->getMessage()));
         } catch (\Throwable $e) {
             $this->loggerManager->getForModule('SMCstylus_Gallery')->error(
                 '[Image save] The image could not be saved',
@@ -44,6 +52,6 @@ class Save extends Action implements HttpPostActionInterface
             );
             $this->messageManager->addErrorMessage(__('An unexpected error stopped the save; nothing was changed.'));
         }
-        return $this->resultRedirectFactory->create()->setPath('*/*/edit', ['item_id' => $itemId, 'store' => $storeId]);
+        return $this->resultRedirectFactory->create()->setPath('*/*/edit', ['item_id' => $itemId]);
     }
 }

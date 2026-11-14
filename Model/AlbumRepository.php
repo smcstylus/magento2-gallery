@@ -1,9 +1,18 @@
 <?php
+/**
+ * SMCstylus Gallery – Albums: global row, Store View texts and ordered images, saved atomically.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
 declare(strict_types=1);
 
 namespace SMCstylus\Gallery\Model;
 
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\DB\Adapter\DuplicateException;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Store\Model\StoreManagerInterface;
@@ -15,6 +24,7 @@ class AlbumRepository
     private const STORE = 'smcstylus_gallery_album_store';
     private const LINK = 'smcstylus_gallery_album_item';
     private const ITEM = 'smcstylus_gallery_item';
+    private const STORE_FIELDS = ['is_active', 'title', 'url_key', 'description', 'meta_title', 'meta_description'];
 
     public function __construct(
         private readonly ResourceConnection $resource,
@@ -25,47 +35,23 @@ class AlbumRepository
     ) {
     }
 
-    /** @return list<array<string, mixed>> */
-    public function listForStore(int $storeId): array
+    /**
+     * The album row with `stores` (Store View texts keyed by store ID) and `item_ids` in display order.
+     *
+     * @return array<string, mixed>
+     */
+    public function load(int $albumId, bool $lock = false): array
     {
-        $this->assertStore($storeId);
         $db = $this->resource->getConnection();
-        $album = $this->table(self::ALBUM);
-        $store = $this->table(self::STORE);
-        $links = $this->table(self::LINK);
-        $counts = $db->select()->from($links, ['album_id', 'item_count' => 'COUNT(*)'])->group('album_id');
-        $select = $db->select()->from(['a' => $album])
-            ->joinLeft(
-                ['s' => $store],
-                $db->quoteInto('s.album_id = a.album_id AND s.store_id = ?', $storeId),
-                ['store_is_active' => 'is_active', 'title', 'url_key']
-            )
-            ->joinLeft(
-                ['c' => $counts],
-                'c.album_id = a.album_id',
-                ['item_count' => new \Zend_Db_Expr('COALESCE(c.item_count, 0)')]
-            )->order(['a.position ASC', 'a.album_id ASC']);
-
-        return $db->fetchAll($select);
-    }
-
-    /** @return array<string, mixed> */
-    public function get(int $albumId, int $storeId, bool $lock = false): array
-    {
-        $this->assertStore($storeId);
-        $db = $this->resource->getConnection();
-        $select = $db->select()->from(['a' => $this->table(self::ALBUM)])
-            ->joinLeft(
-                ['s' => $this->table(self::STORE)],
-                $db->quoteInto('s.album_id = a.album_id AND s.store_id = ?', $storeId),
-                [
-                    'store_is_active' => 'is_active', 'title', 'url_key', 'description',
-                    'meta_title', 'meta_description'
-                ]
-            )->where('a.album_id = ?', $albumId);
+        $select = $db->select()->from($this->table(self::ALBUM))->where('album_id = ?', $albumId);
         $row = $db->fetchRow($lock ? $select->forUpdate(true) : $select);
         if (!$row) {
             throw new NoSuchEntityException(__('Album %1 does not exist.', $albumId));
+        }
+        $row['stores'] = [];
+        foreach ($db->fetchAll($db->select()->from($this->table(self::STORE))
+            ->where('album_id = ?', $albumId)->order('store_id ASC')) as $store) {
+            $row['stores'][(int)$store['store_id']] = $store;
         }
         $row['item_ids'] = array_map('intval', $db->fetchCol(
             $db->select()->from($this->table(self::LINK), 'item_id')
@@ -76,37 +62,30 @@ class AlbumRepository
     }
 
     /**
-     * Save the album row, one explicit Store View translation and item links atomically.
+     * Save the album, the Store View texts present in `stores` and the ordered `item_ids` in one transaction.
+     *
+     * Store Views missing from `stores` keep their texts. A Store View sent with an empty title loses its
+     * translation and its URL; publishing needs a title.
      *
      * @param array<string, mixed> $data
      */
-    public function save(array $data, int $storeId, ?string $expectedVersion = null): int
+    public function save(array $data, ?string $expectedVersion = null): int
     {
-        $this->assertStore($storeId);
         $albumId = $this->wholeNumber($data['album_id'] ?? 0, __('album ID'));
-        $title = $this->text($data['title'] ?? '', __('title'));
-        if ($title === '' || mb_strlen($title) > 255) {
-            throw new LocalizedException(__('The title is required and must be at most 255 characters.'));
-        }
-        $urlKey = $this->text($data['url_key'] ?? '', __('URL key'));
         $itemIds = $this->validateItemIds($data['item_ids'] ?? []);
         $cover = $this->wholeNumber($data['cover_item_id'] ?? 0, __('cover'));
         if ($cover) {
+            // the cover is usually an album image, but any library image may be used
             $this->validateItemIds([$cover]);
         }
+        $stores = $this->normalizeStores($data['stores'] ?? []);
         $db = $this->resource->getConnection();
         $db->beginTransaction();
         try {
-            $current = $albumId ? $this->get($albumId, $storeId, true) : null;
+            $current = $albumId ? $this->load($albumId, true) : null;
             if ($current && $expectedVersion !== null && !hash_equals($this->version($current), $expectedVersion)) {
                 throw new LocalizedException(__('This album changed after you opened it. Reload it before saving.'));
             }
-            if ($urlKey === '') {
-                $urlKey = $current && (string)($current['url_key'] ?? '') !== ''
-                    ? (string)$current['url_key']
-                    : $this->urlKeyGenerator->generate($title);
-            }
-            $this->validateUrlKey($urlKey);
             $albumData = [
                 'is_active' => $this->flag($data['is_active'] ?? 0, __('global active')),
                 'position' => $this->wholeNumber($data['position'] ?? 0, __('position')),
@@ -119,26 +98,8 @@ class AlbumRepository
                 $db->insert($this->table(self::ALBUM), $albumData);
                 $albumId = (int)$db->lastInsertId($this->table(self::ALBUM));
             }
-            $storeData = [
-                'album_id' => $albumId,
-                'store_id' => $storeId,
-                'is_active' => $this->flag($data['store_is_active'] ?? 0, __('Store View active')),
-                'title' => $title,
-                'url_key' => $urlKey,
-                'description' => $this->nullableText($data['description'] ?? null),
-                'meta_title' => $this->nullableText($data['meta_title'] ?? null, 255),
-                'meta_description' => $this->nullableText($data['meta_description'] ?? null),
-            ];
-            if ($current && $current['title'] !== null) {
-                $db->update($this->table(self::STORE), $storeData, [
-                    'album_id = ?' => $albumId,
-                    'store_id = ?' => $storeId,
-                ]);
-            } else {
-                $db->insert($this->table(self::STORE), $storeData);
-            }
-            if ($this->urlManager->isEnabled($storeId)) {
-                $this->urlManager->syncAlbum($albumId, $storeId, $urlKey);
+            foreach ($stores as $storeId => $values) {
+                $this->saveStore($albumId, $storeId, $values, $current['stores'][$storeId] ?? null);
             }
             $db->delete($this->table(self::LINK), ['album_id = ?' => $albumId]);
             foreach ($itemIds as $position => $itemId) {
@@ -149,19 +110,17 @@ class AlbumRepository
                 ]);
             }
             $db->commit();
-            $this->cacheInvalidator->clean([
-                'SMC_GALLERY_INDEX_' . $storeId,
-                'SMC_GALLERY_ALBUM_' . $albumId,
-                ...array_map(static fn(int $id): string => 'SMC_GALLERY_ITEM_' . $id, $itemIds),
-            ]);
-            return $albumId;
         } catch (\Throwable $e) {
             $db->rollBack();
-            if ($e instanceof \Magento\Framework\DB\Adapter\DuplicateException) {
-                throw new LocalizedException(__('This URL key is already used in the selected Store View.'));
-            }
             throw $e;
         }
+        $this->cacheInvalidator->clean([
+            'SMC_GALLERY_ALBUM_' . $albumId,
+            ...array_map(static fn(int $id): string => 'SMC_GALLERY_INDEX_' . $id, array_keys($stores)),
+            ...array_map(static fn(int $id): string => 'SMC_GALLERY_ITEM_' . $id, $itemIds),
+        ]);
+
+        return $albumId;
     }
 
     public function delete(int $albumId): void
@@ -174,47 +133,133 @@ class AlbumRepository
             }
             $this->urlManager->deleteAlbum($albumId);
             $db->commit();
-            $this->cacheInvalidator->clean(['SMC_GALLERY_ALBUM_' . $albumId]);
         } catch (\Throwable $e) {
             $db->rollBack();
             throw $e;
         }
+        $this->cacheInvalidator->clean(['SMC_GALLERY_ALBUM_' . $albumId, ...$this->indexTags()]);
     }
 
-    /** @return list<array<string, mixed>> */
-    public function listItems(int $storeId): array
+    /** @param list<int> $albumIds */
+    public function setActive(array $albumIds, bool $active): int
     {
-        $this->assertStore($storeId);
+        if (!$albumIds) {
+            return 0;
+        }
+        $changed = $this->resource->getConnection()->update($this->table(self::ALBUM), [
+            'is_active' => (int)$active,
+            'updated_at' => new \Zend_Db_Expr('CURRENT_TIMESTAMP'),
+        ], ['album_id IN (?)' => $albumIds]);
+        $this->cacheInvalidator->clean([
+            ...$this->indexTags(),
+            ...array_map(static fn(int $id): string => 'SMC_GALLERY_ALBUM_' . $id, $albumIds),
+        ]);
+
+        return $changed;
+    }
+
+    /** @param array<string, mixed> $album as returned by load() */
+    public function version(array $album): string
+    {
+        $stores = [];
+        foreach ($album['stores'] ?? [] as $storeId => $values) {
+            $stores[$storeId] = array_intersect_key($values, array_flip(self::STORE_FIELDS));
+        }
+        ksort($stores);
+
+        return sha1((string)json_encode([
+            $album['updated_at'] ?? null,
+            $album['is_active'] ?? null,
+            $album['position'] ?? null,
+            $album['cover_item_id'] ?? null,
+            $album['item_ids'] ?? [],
+            $stores,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     * @param array<string, mixed>|null $existing
+     */
+    private function saveStore(int $albumId, int $storeId, array $values, ?array $existing): void
+    {
         $db = $this->resource->getConnection();
-        $values = $this->table('smcstylus_gallery_item_store');
-        return $db->fetchAll($db->select()->from(['i' => $this->table(self::ITEM)])
-            ->joinLeft(['d' => $values], 'd.item_id = i.item_id AND d.store_id = 0', [])
-            ->joinLeft(
-                ['s' => $values],
-                $db->quoteInto('s.item_id = i.item_id AND s.store_id = ?', $storeId),
-                ['title' => new \Zend_Db_Expr('COALESCE(s.title, d.title)'), 'alt_text' => new \Zend_Db_Expr('COALESCE(s.alt_text, d.alt_text)')]
-            )->order('i.item_id DESC'));
+        $where = ['album_id = ?' => $albumId, 'store_id = ?' => $storeId];
+        if ($values['title'] === '') {
+            if ($values['is_active']) {
+                throw new LocalizedException(__('Add a title before publishing the album in %1.', $this->storeLabel($storeId)));
+            }
+            if ($existing) {
+                $db->delete($this->table(self::STORE), $where);
+                $this->urlManager->deleteAlbumStore($albumId, $storeId);
+            }
+            return;
+        }
+        $urlKey = $values['url_key'] !== ''
+            ? $values['url_key']
+            : ((string)($existing['url_key'] ?? '') ?: $this->urlKeyGenerator->generate($values['title']));
+        $this->validateUrlKey($urlKey, $storeId);
+        $row = ['url_key' => $urlKey] + $values;
+        try {
+            if ($existing) {
+                $db->update($this->table(self::STORE), $row, $where);
+            } else {
+                $db->insert($this->table(self::STORE), ['album_id' => $albumId, 'store_id' => $storeId] + $row);
+            }
+            if ($this->urlManager->isEnabled($storeId)) {
+                $this->urlManager->syncAlbum($albumId, $storeId, $urlKey);
+            }
+        } catch (DuplicateException) {
+            throw new LocalizedException(
+                __('The URL key "%1" is already used in %2.', $urlKey, $this->storeLabel($storeId))
+            );
+        }
     }
 
-    /** @param array<string, mixed> $row */
-    public function version(array $row): string
+    /** @return array<int, array<string, mixed>> */
+    private function normalizeStores(mixed $stores): array
     {
-        $values = [];
-        foreach ([
-            'updated_at', 'is_active', 'position', 'cover_item_id', 'store_is_active',
-            'title', 'url_key', 'description', 'meta_title', 'meta_description',
-        ] as $key) {
-            $values[$key] = $row[$key] ?? null;
+        if (!is_array($stores)) {
+            throw new LocalizedException(__('The Store View texts are invalid.'));
         }
-        $values['item_ids'] = $row['item_ids'] ?? [];
-        return sha1((string)json_encode($values, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $known = $this->storeManager->getStores(false);
+        $result = [];
+        foreach ($stores as $storeId => $values) {
+            $storeId = (int)$storeId;
+            if (!isset($known[$storeId]) || !is_array($values)) {
+                throw new LocalizedException(__('Choose an existing Store View.'));
+            }
+            $title = $this->text($values['title'] ?? '', __('title'));
+            if (mb_strlen($title) > 255) {
+                throw new LocalizedException(__('The title must be at most 255 characters.'));
+            }
+            $result[$storeId] = [
+                'is_active' => $this->flag($values['is_active'] ?? 0, __('Store View active')),
+                'title' => $title,
+                'url_key' => $this->text($values['url_key'] ?? '', __('URL key')),
+                'description' => $this->nullableText($values['description'] ?? null),
+                'meta_title' => $this->nullableText($values['meta_title'] ?? null, 255),
+                'meta_description' => $this->nullableText($values['meta_description'] ?? null),
+            ];
+        }
+
+        return $result;
     }
 
-    private function assertStore(int $storeId): void
+    /** @return list<string> the album list cache tag of every Store View */
+    private function indexTags(): array
     {
-        if ($storeId <= 0 || !isset($this->storeManager->getStores(false)[$storeId])) {
-            throw new LocalizedException(__('Choose an existing Store View.'));
-        }
+        return array_map(
+            static fn($store): string => 'SMC_GALLERY_INDEX_' . (int)$store->getId(),
+            array_values($this->storeManager->getStores(false))
+        );
+    }
+
+    private function storeLabel(int $storeId): string
+    {
+        $store = $this->storeManager->getStore($storeId);
+
+        return $store->getWebsite()->getName() . ' / ' . $store->getName();
     }
 
     /** @return list<int> */
@@ -246,12 +291,13 @@ class AlbumRepository
         return $ids;
     }
 
-    private function validateUrlKey(string $urlKey): void
+    private function validateUrlKey(string $urlKey, int $storeId): void
     {
         if (strlen($urlKey) > 190 || $this->urlKeyGenerator->generate($urlKey) !== $urlKey) {
-            throw new LocalizedException(
-                __('The URL key must contain at most 190 lowercase letters, numbers and single hyphens.')
-            );
+            throw new LocalizedException(__(
+                'The URL key in %1 must contain at most 190 lowercase letters, numbers and single hyphens.',
+                $this->storeLabel($storeId)
+            ));
         }
     }
 

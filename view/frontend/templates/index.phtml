@@ -1,11 +1,20 @@
 <?php
+/**
+ * SMCstylus Gallery – album list.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
 /** @var \SMCstylus\Gallery\Block\Index $block */
 /** @var \Magento\Framework\Escaper $escaper */
 $data = $block->getGalleryData();
 $e = static fn($value) => $escaper->escapeHtml((string)$value);
+$heading = $block->hasTopBlock() ? 'h2' : 'h1';
 ?>
-<main class="smcgallery" aria-labelledby="smcgallery-title">
-    <h1 id="smcgallery-title"><?= $e(__('Gallery')) ?></h1>
+<section class="smcgallery" aria-labelledby="smcgallery-title">
+    <<?= $heading ?> id="smcgallery-title"><?= $e($block->getPageTitle()) ?></<?= $heading ?>>
     <?php if (!$data['rows']): ?>
         <p><?= $e(__('No gallery albums are available.')) ?></p>
     <?php else: ?>
@@ -13,13 +22,13 @@ $e = static fn($value) => $escaper->escapeHtml((string)$value);
             <?php foreach ($data['rows'] as $index => $album): ?>
                 <li class="smcgallery-card">
                     <a href="<?= $escaper->escapeUrl($block->publicUrl((string)$album['request_path'])) ?>">
-                        <?php if ($album['cover_path']): $path = $block->imagePath($album, 640); ?>
+                        <span class="smcgallery-card-img"><?php if ($album['cover_path']): $path = $block->imagePath($album, 640); ?>
                             <img src="<?= $escaper->escapeUrl($block->mediaUrl($path)) ?>"
-                                 alt="<?= $escaper->escapeHtmlAttr((string)$album['title']) ?>"
+                                 alt=""
                                  width="<?= (int)($album['cover_width'] ?: 4) ?>" height="<?= (int)($album['cover_height'] ?: 3) ?>"
                                  <?= $index > 3 ? 'loading="lazy"' : '' ?>>
-                        <?php endif; ?>
-                        <span class="smcgallery-card-copy"><strong><?= $e($album['title']) ?></strong><small><?= $e(__('%1 images', (int)$album['item_count'])) ?></small></span>
+                        <?php endif; ?></span>
+                        <span class="smcgallery-card-title"><?= $e($album['title']) ?></span>
                     </a>
                 </li>
             <?php endforeach; ?>
@@ -32,4 +41,4 @@ $e = static fn($value) => $escaper->escapeHtml((string)$value);
             </nav>
         <?php endif; ?>
     <?php endif; ?>
-</main>
+</section>

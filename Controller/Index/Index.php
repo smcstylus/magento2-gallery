@@ -1,4 +1,12 @@
 <?php
+/**
+ * SMCstylus Gallery – Storefront: album list page.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
 declare(strict_types=1);
 
 namespace SMCstylus\Gallery\Controller\Index;
@@ -37,7 +45,13 @@ class Index implements HttpGetActionInterface
             return $this->redirectFactory->create()->setHttpResponseCode(301)->setUrl($store->getBaseUrl() . $path);
         }
         $page = $this->pageFactory->create();
-        $page->getConfig()->getTitle()->set(__('Gallery'));
+        $title = trim((string)$store->getConfig('smc_gallery/page/title'));
+        $page->getConfig()->getTitle()->set($title !== '' ? $title : __('Gallery'));
+        $crumbs = $page->getLayout()->getBlock('breadcrumbs');
+        if ($crumbs) {
+            $crumbs->addCrumb('home', ['label' => __('Home'), 'title' => __('Go to Home Page'), 'link' => $store->getBaseUrl()]);
+            $crumbs->addCrumb('gallery', ['label' => __('Gallery'), 'title' => $title !== '' ? $title : __('Gallery')]);
+        }
         $canonical = $store->getBaseUrl() . $path . ($data['page'] > 1 ? '?p=' . $data['page'] : '');
         $page->getConfig()->addRemotePageAsset($canonical, 'canonical', ['attributes' => ['rel' => 'canonical']]);
         return $page;

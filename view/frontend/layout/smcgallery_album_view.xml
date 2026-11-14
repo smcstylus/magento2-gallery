@@ -1,8 +1,19 @@
 <?xml version="1.0"?>
+<!--
+/**
+ * SMCstylus Gallery – Album page layout.
+ *
+ * @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+ * @copyright Copyright (c) 2026 Mihai Calin Simion
+ * @license   MIT, see the LICENSE file
+ * @link      https://github.com/smcstylus/magento2-gallery
+ */
+-->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <head><css src="SMCstylus_Gallery::css/gallery.css"/></head>
     <body>
+        <referenceBlock name="page.main.title" remove="true"/>
         <referenceBlock name="head.additional"><block class="SMCstylus\Gallery\Block\AlternateLinks" name="smc.gallery.alternates"/></referenceBlock>
         <referenceContainer name="content"><block class="SMCstylus\Gallery\Block\Album" name="smc.gallery.album" template="SMCstylus_Gallery::album.phtml" cacheable="true"><arguments><argument name="cache_lifetime" xsi:type="number">86400</argument></arguments></block></referenceContainer>
     </body>
