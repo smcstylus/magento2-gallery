@@ -1,4 +1,4 @@
-/* SMCstylus Gallery – admin grids and forms. Copyright (c) 2026 Mihai Calin Simion, MIT, see the LICENSE file. */
+/* SMCstylus Gallery – admin grids and forms. Copyright (c) 2026 Mihai-Călin SIMION, MIT, see the LICENSE file. */
 
 /* Store View chips in the Albums grid: published, translated but hidden, not translated */
 .smcgallery-chips { display: flex; flex-wrap: wrap; gap: 4px; }

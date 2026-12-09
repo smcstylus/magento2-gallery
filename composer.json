@@ -2,7 +2,7 @@
     "name": "smcstylus/module-gallery",
     "description": "Localized, secure and cache-friendly image galleries for Magento 2.",
     "type": "magento2-module",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "license": "MIT",
     "require": {
         "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0",
@@ -22,10 +22,10 @@
     },
     "authors": [
         {
-            "name": "Mihai Calin Simion",
-            "email": "simion.mihai.calin@gmail.com",
-            "homepage": "https://www.smcstylus.com/",
-            "role": "Lead Developer"
+            "name": "Mihai-Călin SIMION",
+            "email": "smcstylus@gmail.com",
+            "homepage": "https://www.smcstylus.com",
+            "role": "Developer"
         }
     ],
     "support": {
@@ -46,7 +46,7 @@
                 "section_title": "Elements",
                 "pages": ["SMCstylus_Gallery::albums", "SMCstylus_Gallery::images"]
             },
-            "release_date": "2026-11-14",
+            "release_date": "2026-12-09",
             "urls": {
                 "repository": "https://github.com/smcstylus/magento2-gallery",
                 "docs": "https://github.com/smcstylus/magento2-gallery#readme",
